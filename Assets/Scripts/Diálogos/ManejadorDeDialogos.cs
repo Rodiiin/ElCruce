@@ -44,9 +44,28 @@ public class ManejadorDeDialogos : MonoBehaviour
     }
 
     void Update()
-{
-    // Cambiamos el Click/Espacio por la tecla E
-    if (Input.GetKeyDown(KeyCode.E))
+    {
+
+        // IMPORTANTE: Solo escuchar botones SI el panel de diálogo está activo
+        if (!panelDialogo.activeSelf) return;
+
+
+        // --- DETECTAR ENTRADA PARA AVANZAR ---
+        // Acepta: Tecla E, Tecla Espacio, Clic Izquierdo del Mouse, O Botón A / X del control
+        bool inputAvanzar = Input.GetKeyDown(KeyCode.E) || 
+                            Input.GetKeyDown(KeyCode.Space) || 
+                            Input.GetMouseButtonDown(0) || 
+                            Input.GetKeyDown(KeyCode.JoystickButton0) || // Botón A (Xbox)
+                            Input.GetKeyDown(KeyCode.JoystickButton2);   // Botón X (Xbox)
+
+        if (inputAvanzar)
+        {
+            PresionarBotonAvanzar();
+        }
+    }
+
+    // Método público centralizado (se ejecuta por teclado, mando o botón en UI)
+    public void PresionarBotonAvanzar()
     {
         // Si el texto ya terminó de escribirse letra por letra
         if (textoDialogo.text == frases[index])
@@ -55,13 +74,12 @@ public class ManejadorDeDialogos : MonoBehaviour
         }
         else
         {
-            // Si el jugador presiona E mientras se escribe, 
+            // Si el jugador presiona la tecla mientras se escribe, 
             // mostramos la frase completa de golpe para no hacerlo esperar
             StopAllCoroutines();
             textoDialogo.text = frases[index];
         }
     }
-}
 
     void SiguienteFrase()
     {

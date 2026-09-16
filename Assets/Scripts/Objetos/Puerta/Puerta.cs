@@ -21,30 +21,58 @@ public class NewBehaviourScript : MonoBehaviour
         colisionador = GetComponent<BoxCollider2D>();
     }
 
+    // void Update()
+    // {
+    //     if (estaAbierta) return;
+
+    //     // Creamos un cuadro invisible en el aire basado en nuestra configuración
+    //     Vector2 posicionCentro = (Vector2)transform.position + areaOffset;
+    //     Collider2D hit = Physics2D.OverlapBox(posicionCentro, areaSize, 0f, capaJugador);
+
+    //     // Si el jugador está dentro del cuadro y presiona 'G'
+    //     if (hit != null && Input.GetKeyDown(KeyCode.G))
+    //     {
+    //         RecogerObjeto inventario = hit.GetComponent<RecogerObjeto>();
+
+    //         if (inventario != null && inventario.EntregarLlave())
+    //         {
+    //             Abrir();
+    //         }
+    //         else
+    //         {
+    //             Debug.Log("No tienes la llave o el componente RecogerObjeto.");
+    //         }
+    //     }
+    // }
+
     void Update()
     {
         if (estaAbierta) return;
 
-        // Creamos un cuadro invisible en el aire basado en nuestra configuración
-        Vector2 posicionCentro = (Vector2)transform.position + areaOffset;
-        Collider2D hit = Physics2D.OverlapBox(posicionCentro, areaSize, 0f, capaJugador);
+        // Detecta si se presiona la 'G' en el teclado O el botón 'A' en el mando de Xbox
+        bool presionoInteractuar = Input.GetKeyDown(KeyCode.G) || Input.GetKeyDown(KeyCode.JoystickButton0);
 
-        // Si el jugador está dentro del cuadro y presiona 'G'
-        if (hit != null && Input.GetKeyDown(KeyCode.G))
+        if (presionoInteractuar)
         {
-            RecogerObjeto inventario = hit.GetComponent<RecogerObjeto>();
+            Vector2 posicionCentro = (Vector2)transform.position + areaOffset;
+            
+            // Buscamos a los jugadores dentro del área
+            Collider2D[] objetosDetectados = Physics2D.OverlapBoxAll(posicionCentro, areaSize, 0f, capaJugador);
 
-            if (inventario != null && inventario.EntregarLlave())
+            foreach (Collider2D hit in objetosDetectados)
             {
-                Abrir();
-            }
-            else
-            {
-                Debug.Log("No tienes la llave o el componente RecogerObjeto.");
+                RecogerObjeto inventario = hit.GetComponent<RecogerObjeto>();
+
+                // Si alguno de los presentes tiene la llave, abrimos la puerta
+                if (inventario != null && inventario.EntregarLlave())
+                {
+                    Abrir();
+                    break;
+                }
             }
         }
     }
-
+    
     void Abrir()
     {
         estaAbierta = true;

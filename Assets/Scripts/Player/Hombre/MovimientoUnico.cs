@@ -14,6 +14,7 @@ public class MovimientoUnico : MonoBehaviour
     public Transform detectorSuelo; // Un objeto vacío en los pies del personaje
     public float radioDeteccion = 0.1f;
     public LayerMask capaSuelo; // Selecciona la capa del suelo en el inspector
+    
     //Para el doble salto
     public int saltosMaximosEnElAire = 2;
     private int saltosRealizados;
@@ -75,15 +76,26 @@ public class MovimientoUnico : MonoBehaviour
             return; // Bloquea el resto del script
         }
 
-        if (estaHaciendoDash || atacando) return;
+        // --- DASH: Tecla LeftShift O Botón RB (Button 5) / LB (Button 4)
+        bool inputDash = Input.GetKeyDown(KeyCode.LeftShift) || 
+                         Input.GetKeyDown(KeyCode.JoystickButton5) || 
+                         Input.GetKeyDown(KeyCode.JoystickButton4);
 
-        //Presionar leftShift para el dash
-        if (Input.GetKeyDown(KeyCode.LeftShift) && dashDisponible)
+        if (inputDash && dashDisponible)
+        {
             StartCoroutine(RealizarDash());
+        }
         
 
-        if (Input.GetKeyDown(KeyCode.Space) && ataqueDisponible)
+        // --- ATAQUE: Tecla Espacio O Botón X (Button 2) / B (Button 1)
+        bool inputAtaque = Input.GetKeyDown(KeyCode.Space) || 
+                           Input.GetKeyDown(KeyCode.JoystickButton2) || 
+                           Input.GetKeyDown(KeyCode.JoystickButton1);
+
+        if (inputAtaque && ataqueDisponible)
+        {
             StartCoroutine(RealizarAtaque());
+        }
         
 
         // Detectar entrada
@@ -91,9 +103,14 @@ public class MovimientoUnico : MonoBehaviour
         if (Input.GetKey(KeyCode.D)) mover = 1f;
         if (Input.GetKey(KeyCode.A)) mover = -1f;
 
+
+        // --- MOVIMIENTO HORIZONTAL
+        // GetAxisRaw lee A/D, Flechas, Stick Izquierdo y D-Pad del control automáticamente
+        mover = Input.GetAxisRaw("Horizontal");
+
         // --- Lógica de giro
         if (mover > 0) {
-            // Mirar a la izquierda
+            // Mirar a la izquierda (mantiene tu orientación original)
             if (spriteRenderer != null) spriteRenderer.flipX = true;
         }
         else if (mover < 0) {
@@ -102,15 +119,16 @@ public class MovimientoUnico : MonoBehaviour
         }
 
         // - Lógica de salto (Detección) ---
-        
-
         if (estaEnSuelo)
         {
             saltosRealizados = 0;
             animator.ResetTrigger("Jump");
         }
 
-        if (Input.GetKeyDown(KeyCode.W) )
+        // --- SALTO: Tecla W O Botón A del control (Button 0)
+        bool inputSalto = Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.JoystickButton0);
+        
+        if (inputSalto)
         {
             if (estaEnSuelo || saltosRealizados < saltosMaximosEnElAire)
             {
@@ -188,7 +206,6 @@ public class MovimientoUnico : MonoBehaviour
 
         // 4. Finalizar dash
         rb.gravityScale = gravedadOriginal;
-
         estaHaciendoDash = false;
 
         // 5. Cooldown
@@ -209,10 +226,10 @@ public class MovimientoUnico : MonoBehaviour
 
         if (hitbox != null)
         {
-        Vector3 pos = hitbox.transform.localPosition;
-        pos.x = spriteRenderer.flipX ? 0.5f : -0.5f;
-        hitbox.transform.localPosition = pos;
-        hitbox.ActivarHitbox();
+            Vector3 pos = hitbox.transform.localPosition;
+            pos.x = spriteRenderer.flipX ? 0.5f : -0.5f;
+            hitbox.transform.localPosition = pos;
+            hitbox.ActivarHitbox();
         }
  
         // Hitbox activa durante el ataque

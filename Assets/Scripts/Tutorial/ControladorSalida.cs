@@ -13,8 +13,38 @@ public class ControladorSalida : MonoBehaviour
 
     void Update()
     {
-        // Si estoy cerca de la puerta y presiono E, muestro el menú
-        if (estaCerca && Input.GetKeyDown(KeyCode.E))
+
+        // Botones para ABRIR la confirmación: Tecla E, Espacio, o Botón A / X del control
+        bool inputAbrir = Input.GetKeyDown(KeyCode.E) || 
+                          Input.GetKeyDown(KeyCode.Space) || 
+                          Input.GetKeyDown(KeyCode.JoystickButton0) || // Botón A (Xbox)
+                          Input.GetKeyDown(KeyCode.JoystickButton2);   // Botón X (Xbox)
+
+        // Botones para ACEPTAR en el menú: Enter o Botón A del control
+        bool inputAceptar = Input.GetKeyDown(KeyCode.Return) || 
+                            Input.GetKeyDown(KeyCode.JoystickButton0);
+
+        // Botones para CANCELAR en el menú: Escape o Botón B / Y del control
+        bool inputCancelar = Input.GetKeyDown(KeyCode.Escape) || 
+                             Input.GetKeyDown(KeyCode.JoystickButton1) || // Botón B (Xbox)
+                             Input.GetKeyDown(KeyCode.JoystickButton3);   // Botón Y (Xbox)
+
+        // 1. Si el panel de confirmación YA está abierto
+        if (panelConfirmacion != null && panelConfirmacion.activeSelf)
+        {
+            if (inputAceptar)
+            {
+                BotonAceptar();
+            }
+            else if (inputCancelar)
+            {
+                BotonCancelar();
+            }
+            return; // Bloquea la apertura repetida
+        }
+
+        // 2. Si estoy cerca de la puerta y presiono el botón de interacción
+        if (estaCerca && inputAbrir)
         {
             AbrirMenu();
         }
@@ -22,9 +52,9 @@ public class ControladorSalida : MonoBehaviour
 
     void AbrirMenu()
     {
-        panelConfirmacion.SetActive(true);
-        iconoE.SetActive(false); // Ocultamos la E mientras el menú está abierto
-        Time.timeScale = 0f;    // Pausamos para que piensen con calma
+        if (panelConfirmacion != null) panelConfirmacion.SetActive(true);
+        if (iconoE != null) iconoE.SetActive(false); // Ocultamos la E mientras el menú está abierto
+        Time.timeScale = 0f;    // Pausamos el tiempo
     }
 
     // --- FUNCIONES PARA LOS BOTONES ---
@@ -37,9 +67,9 @@ public class ControladorSalida : MonoBehaviour
 
     public void BotonCancelar()
     {
-        panelConfirmacion.SetActive(false);
+        if (panelConfirmacion != null) panelConfirmacion.SetActive(false);
         Time.timeScale = 1f; // Reanudamos el juego
-        if (estaCerca) iconoE.SetActive(true); // Volvemos a mostrar la E
+        if (estaCerca && iconoE != null) iconoE.SetActive(true); // Volvemos a mostrar el icono
     }
 
     // --- DETECTAR SI EL JUGADOR ESTÁ EN LA PUERTA ---
@@ -49,7 +79,7 @@ public class ControladorSalida : MonoBehaviour
         if (other.CompareTag("Player") || other.CompareTag("Player2"))
         {
             estaCerca = true;
-            iconoE.SetActive(true); // Aparece el aviso de "Presiona E"
+            if (iconoE != null) iconoE.SetActive(true); // Aparece el aviso de interacción
         }
     }
 
@@ -58,8 +88,9 @@ public class ControladorSalida : MonoBehaviour
         if (other.CompareTag("Player") || other.CompareTag("Player2"))
         {
             estaCerca = false;
-            iconoE.SetActive(false);
-            panelConfirmacion.SetActive(false); // Por si se alejan con el menú abierto
+            if (iconoE != null) iconoE.SetActive(false);
+            if (panelConfirmacion != null) panelConfirmacion.SetActive(false); // Cierra menú si se aleja
+            Time.timeScale = 1f; // Asegura que el tiempo no quede congelado
         }
     }
 }
