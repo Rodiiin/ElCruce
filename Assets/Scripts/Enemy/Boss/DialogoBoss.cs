@@ -34,7 +34,15 @@ public class DialogoBoss : MonoBehaviour
     {
         if (!isDialogoActive) return;
 
-        if (Input.GetKeyDown(KeyCode.E))
+        // Acepta: Tecla E, Tecla Espacio, Clic Izquierdo del Mouse, O Botón A / X del control de Xbox
+        bool inputAvanzar = Input.GetKeyDown(KeyCode.E) || 
+                            Input.GetKeyDown(KeyCode.Space) || 
+                            Input.GetMouseButtonDown(0) || 
+                            Input.GetKeyDown(KeyCode.JoystickButton0) || // Botón A (Xbox)
+                            Input.GetKeyDown(KeyCode.JoystickButton2);   // Botón X (Xbox)
+
+
+        if (inputAvanzar)
         {
             if (TextoDialogo.text == dialogos[indexDialogo])
                 NextDialogo();

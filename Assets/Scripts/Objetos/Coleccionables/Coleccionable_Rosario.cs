@@ -12,12 +12,7 @@ public class Coleccionable_Rosario : MonoBehaviour
     private void OnTriggerEnter2D(Collider2D collision)
     {
         // Verificamos si quien lo toca es el jugador
-        if (collision.CompareTag("Player") && !recolectado)
-        {
-            recolectado = true;
-            MostrarLogro();
-        }
-        if (collision.CompareTag("Player2") && !recolectado)
+        if ((collision.CompareTag("Player") || collision.CompareTag("Player2")) && !recolectado)
         {
             recolectado = true;
             MostrarLogro();
@@ -27,14 +22,21 @@ public class Coleccionable_Rosario : MonoBehaviour
     void MostrarLogro()
     {
         // Mostramos el panel y pausamos el tiempo
-        panelLogro.SetActive(true);
-        Time.timeScale = 0f; 
+        if (panelLogro != null) panelLogro.SetActive(true);
+        Time.timeScale = 0f;
     }
 
     void Update()
     {
-        // Si el panel esta activo y presionan Espacio, quitamos el panel y seguimos
-        if (recolectado && Input.GetKeyDown(KeyCode.Space))
+        // Acepta: Espacio, Enter, Tecla E, Botón A (Xbox) o Botón X (Xbox)
+        bool inputContinuar = Input.GetKeyDown(KeyCode.Space) || 
+                              Input.GetKeyDown(KeyCode.Return) || 
+                              Input.GetKeyDown(KeyCode.E) || 
+                              Input.GetKeyDown(KeyCode.JoystickButton0) || // Botón A (Xbox)
+                              Input.GetKeyDown(KeyCode.JoystickButton2);   // Botón X (Xbox)
+
+        // Si el panel está activo y presionan cualquiera de estos botones, reanudamos
+        if (recolectado && inputContinuar)
         {
             Continuar();
         }
@@ -43,7 +45,7 @@ public class Coleccionable_Rosario : MonoBehaviour
     void Continuar()
     {
         Time.timeScale = 1f; // Reanudamos el tiempo
-        panelLogro.SetActive(false);
+        if (panelLogro != null) panelLogro.SetActive(false);
         Destroy(gameObject); // El rosario desaparece de la escena
     }
 }
